@@ -162,6 +162,31 @@ test('footer_credit', async () => {
   });
 });
 
+test('favicon_no_background', async () => {
+  const fs = require('fs');
+  const svg = fs.readFileSync(path.join(ROOT, 'assets/favicon.svg'), 'utf8');
+  assert.ok(!/<rect/.test(svg), 'favicon.svg não pode ter retângulo de fundo');
+  assert.ok(/prefers-color-scheme:\s*dark/.test(svg), 'favicon.svg tem de adaptar-se ao tema');
+  await withPage(1280, async (page) => {
+    assert.strictEqual(await page.locator('link[rel="icon"][href="assets/favicon.svg"]').count(), 1);
+    for (const f of ['assets/favicon.png', 'assets/apple-touch-icon.png']) {
+      const r = await page.evaluate(async (src) => {
+        const img = new Image(); img.src = src; await img.decode();
+        const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
+        const x = c.getContext('2d'); x.drawImage(img, 0, 0);
+        const a = (px, py) => x.getImageData(px, py, 1, 1).data[3];
+        let opaque = 0; const d = x.getImageData(0, 0, c.width, c.height).data;
+        for (let i = 3; i < d.length; i += 4) if (d[i] > 200) opaque++;
+        return { corner: a(0, 0), corner2: a(c.width - 1, c.height - 1), opaque, total: c.width * c.height };
+      }, '/' + f);
+      if (f.includes('apple')) { assert.strictEqual(r.corner, 255, 'apple-touch tem de ter fundo opaco'); continue; }
+      assert.strictEqual(r.corner, 0, f + ': canto tem de ser transparente');
+      assert.strictEqual(r.corner2, 0);
+      assert.ok(r.opaque / r.total > 0.08 && r.opaque / r.total < 0.6, f + ': escudo ausente ou fundo cheio ' + r.opaque / r.total);
+    }
+  });
+});
+
 module.exports = { withPage, test };
 
 if (require.main === module) {
