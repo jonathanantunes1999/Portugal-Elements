@@ -48,7 +48,7 @@ test('lang_toggle', async () => {
 
 test('restaurant_card', async () => {
   await withPage(1280, async (page, errors) => {
-    const cards = page.locator('a.card--main');
+    const cards = page.locator('#marcas a.card[href="https://www.restaurantetabuadaco.com/"]');
     assert.strictEqual(await cards.count(), 1);
     assert.strictEqual(await cards.first().getAttribute('href'), 'https://www.restaurantetabuadaco.com/');
     assert.match(await cards.first().getAttribute('rel'), /noopener/);
@@ -62,28 +62,41 @@ test('restaurant_card', async () => {
   const page = await browser.newPage();
   await page.route(/\.(png|webp|jpg|svg)$/, r => r.abort());
   await page.goto(URL);
-  assert.ok(await page.locator('a.card--main .card__name').isVisible());
+  assert.ok(await page.locator('#marcas a.card[href="https://www.restaurantetabuadaco.com/"] .card__name').isVisible());
   await browser.close();
 });
 
 test('casa_dos_ruis_card', async () => {
   await withPage(1280, async (page, errors) => {
-    const card = page.locator('#destaques a.card--feature[href="https://www.casadosruis.com/"]');
+    const card = page.locator('#marcas a.card[href="https://www.casadosruis.com/"]');
     assert.strictEqual(await card.count(), 1);
     assert.match(await card.getAttribute('rel'), /noopener/);
     assert.ok((await card.locator('img.card__logo').getAttribute('alt')).trim().length > 0);
     assert.match(await card.textContent(), /Casa dos Ruis/);
     assert.deepStrictEqual(errors, []);
-    // destaques vêm antes do restaurante
-    const order = await page.evaluate(() => document.querySelector('#destaques').compareDocumentPosition(document.querySelector('#restaurante')));
+    // Casa dos Ruis vem antes da Tábua d'Aço
+    const order = await page.evaluate(() => document.querySelector('#marcas a[href*="casadosruis"]').compareDocumentPosition(document.querySelector('#marcas a[href*="restaurantetabuadaco"]')));
     assert.ok(order & 4 /* DOCUMENT_POSITION_FOLLOWING */);
   });
   const browser = await chromium.launch();
   const page = await browser.newPage();
   await page.route(/\.(png|webp|jpg|svg)$/, r => r.abort());
   await page.goto(URL);
-  assert.ok(await page.locator('#destaques a.card--feature .card__name').first().isVisible());
+  assert.ok(await page.locator('#marcas a.card .card__name').first().isVisible());
   await browser.close();
+});
+
+test('cards_uniform', async () => {
+  for (const width of [1280, 768, 390]) {
+    await withPage(width, async (page) => {
+      const boxes = await page.$$eval('#marcas .card', els => els.map(e => { const r = e.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; }));
+      assert.ok(boxes.length >= 2, `esperava >=2 cartões em #marcas a ${width}px`);
+      boxes.forEach(b => assert.deepStrictEqual(b, boxes[0], `cartões com tamanhos diferentes a ${width}px: ${JSON.stringify(boxes)}`));
+      // mesma estrutura em todos
+      const shapes = await page.$$eval('#marcas .card', els => els.map(e => [...e.querySelectorAll('.card__logo,.card__kicker,.card__name,.card__text,.card__cta')].map(x => x.className).join('|')));
+      shapes.forEach(sh => assert.strictEqual(sh, shapes[0]));
+    });
+  }
 });
 
 module.exports = { withPage, test };

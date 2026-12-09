@@ -40,26 +40,19 @@ a{color:inherit;text-decoration:none}
 .section{max-width:var(--wrap);margin:0 auto;padding:0 var(--pad) clamp(48px,8vw,96px)}
 .section__title{font:300 .85rem var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--gold);margin-bottom:20px}
 
-.card{display:block;position:relative;border-radius:16px;overflow:hidden;color:var(--cream);transition:transform .35s ease,box-shadow .35s ease}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:20px}
+@media(min-width:1000px){.grid{grid-template-columns:repeat(3,1fr)}}
+
+/* um só formato de cartão para todas as marcas */
+.card{--card-img:none;position:relative;display:grid;align-items:end;min-height:420px;border-radius:16px;overflow:hidden;color:var(--cream);
+  background:linear-gradient(180deg,rgba(33,28,23,.3),rgba(33,28,23,.92)),var(--card-img) center/cover,linear-gradient(135deg,#5A3629,#2A231C);
+  transition:transform .35s ease,box-shadow .35s ease}
+.card--tabua{--card-img:url("tabua-daco-bg.webp")}
 .card:hover{transform:translateY(-4px);box-shadow:0 22px 40px -22px rgba(0,0,0,.8)}
-.card__name{font:300 clamp(1.8rem,4vw,2.6rem)/1.1 var(--display)}
-.card__kicker{font:400 .78rem var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
-.card__text{color:rgba(246,241,231,.85);max-width:46ch}
-.card__cta{font:500 .95rem var(--sans);border-bottom:1px solid var(--gold);align-self:flex-start;padding-bottom:2px}
-
-.card--main{display:grid;grid-template-columns:1fr;min-height:340px;align-items:end;
-  background:linear-gradient(180deg,rgba(33,28,23,.35),rgba(33,28,23,.92)),url("tabua-daco-bg.webp") center/cover,#2A231C}
-.card--main .card__logo{position:absolute;top:22px;left:24px;width:clamp(110px,18vw,170px);height:auto}
-.card--main .card__body{display:flex;flex-direction:column;gap:10px;padding:clamp(22px,4vw,40px);padding-top:170px}
-@media(min-width:760px){
-  .card--main{min-height:400px}
-  .card--main .card__body{max-width:560px}
-}
+.card__logo{position:absolute;top:24px;left:26px;width:150px;height:96px;object-fit:contain;object-position:left top}
+.card__body{display:flex;flex-direction:column;gap:10px;padding:clamp(22px,3vw,30px);padding-top:140px}
+.card__kicker{font:400 .72rem var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+.card__name{font:300 clamp(1.7rem,3vw,2.1rem)/1.1 var(--display)}
+.card__text{color:rgba(246,241,231,.85);font-size:.98rem}
+.card__cta{font:500 .95rem var(--sans);border-bottom:1px solid var(--gold);align-self:flex-start;padding-bottom:2px;margin-top:4px}
 @media(prefers-reduced-motion:reduce){.card{transition:none}.card:hover{transform:none}}
-
-.grid{display:grid;grid-template-columns:1fr;gap:20px}
-@media(min-width:900px){.grid{grid-template-columns:repeat(2,1fr)}}
-.card--feature{display:grid;align-items:end;min-height:360px;
-  background:linear-gradient(180deg,rgba(33,28,23,.1),rgba(33,28,23,.85)),linear-gradient(135deg,#5A3629,#2A231C)}
-.card--feature .card__logo{position:absolute;top:24px;left:26px;width:clamp(130px,20vw,190px);height:auto}
-.card--feature .card__body{display:flex;flex-direction:column;gap:10px;padding:clamp(22px,4vw,36px);padding-top:190px}
