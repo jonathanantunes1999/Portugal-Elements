@@ -2,12 +2,14 @@
   var lang=document.getElementById('lang');
   var btn=document.getElementById('langBtn');
   var label=document.getElementById('langLabel');
+  var flag=document.getElementById('langFlag');
   var items=lang.querySelectorAll('.lang__menu button');
 
   function select(code){
     if(!window.I18N.has(code)) code='pt';
     window.I18N.apply(code);
     label.textContent=code.toUpperCase();
+    items.forEach(function(b){if(b.dataset.lang===code&&flag){var sv=b.querySelector('svg');if(sv) flag.innerHTML=sv.outerHTML;}});
     items.forEach(function(b){b.setAttribute('aria-current',String(b.dataset.lang===code));});
     try{localStorage.setItem('lang',code);}catch(e){}
   }

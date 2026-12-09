@@ -38,7 +38,7 @@ test('lang_toggle', async () => {
     assert.strictEqual(await page.evaluate(() => document.documentElement.lang), 'en');
     await page.reload();
     assert.strictEqual(await page.evaluate(() => document.documentElement.lang), 'en');
-    await page.evaluate(() => localStorage.setItem('lang', 'fr'));
+    await page.evaluate(() => localStorage.setItem('lang', 'xx'));
     await page.reload();
     assert.strictEqual(await page.evaluate(() => document.documentElement.lang), 'pt');
     assert.strictEqual(await page.textContent('.hero__tag'), ptH1);
@@ -112,6 +112,33 @@ test('hero', async () => {
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `scroll horizontal a ${w}px`);
     });
   }
+});
+
+test('languages', async () => {
+  await withPage(1280, async (page, errors) => {
+    const codes = await page.$$eval('#lang .lang__menu button', bs => bs.map(b => b.dataset.lang));
+    assert.deepStrictEqual(codes, ['pt', 'en', 'de', 'es', 'fr']);
+    const keys = await page.$$eval('[data-i18n]', els => els.map(e => e.dataset.i18n));
+    assert.ok(keys.length >= 6);
+    const pt = await page.$$eval('[data-i18n]', els => els.map(e => e.innerHTML));
+    const seenTags = new Set();
+    for (const code of ['en', 'de', 'es', 'fr']) {
+      await page.click('#langBtn');
+      await page.click(`#lang button[data-lang="${code}"]`);
+      assert.strictEqual(await page.evaluate(() => document.documentElement.lang), code);
+      assert.strictEqual((await page.textContent('#langLabel')).trim(), code.toUpperCase());
+      assert.ok(await page.locator('#langFlag svg').count() === 1, 'bandeira no botão');
+      const txt = await page.$$eval('[data-i18n]', els => els.map(e => e.innerHTML));
+      // 'Restaurante' escreve-se igual em PT e ES: única igualdade legítima
+      const SAME_OK = { es: ['rest_kicker'] };
+      txt.forEach((t, i) => { assert.ok(t.trim().length > 0, `${code}: ${keys[i]} vazio`); if (!(SAME_OK[code] || []).includes(keys[i])) assert.notStrictEqual(t, pt[i], `${code}: ${keys[i]} sem tradução`); });
+      seenTags.add(await page.textContent('.hero__tag'));
+      await page.reload();
+      assert.strictEqual(await page.evaluate(() => document.documentElement.lang), code, `${code} não persiste`);
+    }
+    assert.strictEqual(seenTags.size, 4);
+    assert.deepStrictEqual(errors, []);
+  });
 });
 
 module.exports = { withPage, test };

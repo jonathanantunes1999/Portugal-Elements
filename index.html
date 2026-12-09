@@ -16,13 +16,17 @@
 <body>
 <header class="header">
   <div class="lang" id="lang">
-    <button class="lang__btn" id="langBtn" type="button" aria-haspopup="true" aria-expanded="false">
+    <button class="lang__btn" id="langBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Idioma / Language">
+      <span class="lang__flag" id="langFlag"><svg viewBox="0 0 30 20" width="22" height="15" aria-hidden="true"><rect width="12" height="20" fill="#046A38"/><rect x="12" width="18" height="20" fill="#DA291C"/><circle cx="12" cy="10" r="5" fill="#FFE900" stroke="#fff" stroke-width=".7"/><circle cx="12" cy="10" r="3" fill="#DA291C"/></svg></span>
       <span id="langLabel">PT</span>
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+      <svg class="lang__chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
     </button>
     <div class="lang__menu" role="menu">
-      <button type="button" role="menuitem" data-lang="pt" aria-current="true">Português</button>
-      <button type="button" role="menuitem" data-lang="en" aria-current="false">English</button>
+      <button type="button" role="menuitem" data-lang="pt" aria-current="true"><svg viewBox="0 0 30 20" width="22" height="15" aria-hidden="true"><rect width="12" height="20" fill="#046A38"/><rect x="12" width="18" height="20" fill="#DA291C"/><circle cx="12" cy="10" r="5" fill="#FFE900" stroke="#fff" stroke-width=".7"/><circle cx="12" cy="10" r="3" fill="#DA291C"/></svg> Português</button>
+      <button type="button" role="menuitem" data-lang="en" aria-current="false"><svg viewBox="0 0 30 20" width="22" height="15" aria-hidden="true"><rect width="30" height="20" fill="#012169"/><path d="M0 0l30 20M30 0L0 20" stroke="#fff" stroke-width="4"/><path d="M15 0v20M0 10h30" stroke="#fff" stroke-width="6"/><path d="M15 0v20M0 10h30" stroke="#C8102E" stroke-width="3.5"/></svg> English</button>
+      <button type="button" role="menuitem" data-lang="de" aria-current="false"><svg viewBox="0 0 30 20" width="22" height="15" aria-hidden="true"><rect width="30" height="20" fill="#000"/><rect y="6.667" width="30" height="6.667" fill="#DD0000"/><rect y="13.333" width="30" height="6.667" fill="#FFCE00"/></svg> Deutsch</button>
+      <button type="button" role="menuitem" data-lang="es" aria-current="false"><svg viewBox="0 0 30 20" width="22" height="15" aria-hidden="true"><rect width="30" height="20" fill="#AA151B"/><rect y="5" width="30" height="10" fill="#F1BF00"/></svg> Español</button>
+      <button type="button" role="menuitem" data-lang="fr" aria-current="false"><svg viewBox="0 0 30 20" width="22" height="15" aria-hidden="true"><rect width="10" height="20" fill="#0055A4"/><rect x="10" width="10" height="20" fill="#fff"/><rect x="20" width="10" height="20" fill="#EF4135"/></svg> Français</button>
     </div>
   </div>
 </header>

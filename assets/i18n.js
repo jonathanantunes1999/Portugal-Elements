@@ -8,10 +8,35 @@
       brands_lead:"Family-run houses in Tabuaço, in the heart of the Douro.",
       ruis_kicker:"Stay · Tabuaço",
       ruis_p:"A boutique stay in the heart of the Douro, for those who want to stay and live the region.",
-      ruis_cta:"Visit the site →",
       rest_kicker:"Restaurant · Tabuaço",
-      rest_p:"Regional cooking with an accent from afar, Douro wines and a view that needs no introduction.",
-      rest_cta:"Visit the site →"
+      rest_p:"Regional cooking with an accent from afar, Douro wines and a view that needs no introduction."
+    },
+    de:{
+      hero_tag:"Geschmack und Orte des <em>Douro.</em>",
+      brands_h2:"Die Marken",
+      brands_lead:"Familiengeführte Häuser in Tabuaço, im Herzen des Douro.",
+      ruis_kicker:"Unterkunft · Tabuaço",
+      ruis_p:"Boutique-Unterkunft im Herzen des Douro, für alle, die bleiben und die Region erleben möchten.",
+      rest_kicker:"Restaurant · Tabuaço",
+      rest_p:"Regionale Küche mit einem Akzent aus der Ferne, Weine vom Douro und eine Aussicht, die keiner Vorstellung bedarf."
+    },
+    es:{
+      hero_tag:"Sabores y lugares del <em>Duero.</em>",
+      brands_h2:"Las marcas",
+      brands_lead:"Casas familiares en Tabuaço, en el corazón del Duero.",
+      ruis_kicker:"Alojamiento · Tabuaço",
+      ruis_p:"Alojamiento boutique en el corazón del Duero, para quien quiere quedarse y vivir la región.",
+      rest_kicker:"Restaurante · Tabuaço",
+      rest_p:"Cocina regional con acento de fuera, vinos del Duero y unas vistas que no necesitan presentación."
+    },
+    fr:{
+      hero_tag:"Saveurs et lieux du <em>Douro.</em>",
+      brands_h2:"Les marques",
+      brands_lead:"Des maisons familiales à Tabuaço, au cœur du Douro.",
+      ruis_kicker:"Hébergement · Tabuaço",
+      ruis_p:"Hébergement boutique au cœur du Douro, pour ceux qui veulent s'attarder et vivre la région.",
+      rest_kicker:"Restaurant · Tabuaço",
+      rest_p:"Cuisine régionale avec un accent d'ailleurs, vins du Douro et une vue qui n'a pas besoin de présentation."
     }
   };
   var originals=null;
