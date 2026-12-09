@@ -3,6 +3,8 @@
 (function(){
   var T={
     en:{
+      contact_h2:"Contact",
+      contact_lead:"For the group, partnerships and press.",
       hero_tag:"Flavours and places of the <em>Douro.</em>",
       brands_h2:"The brands",
       brands_lead:"Family-run houses in Tabuaço, in the heart of the Douro.",
@@ -12,6 +14,8 @@
       rest_p:"Regional cooking with an accent from afar, Douro wines and a view that needs no introduction."
     },
     de:{
+      contact_h2:"Kontakt",
+      contact_lead:"Für die Gruppe, Partnerschaften und Presse.",
       hero_tag:"Geschmack und Orte des <em>Douro.</em>",
       brands_h2:"Die Marken",
       brands_lead:"Familiengeführte Häuser in Tabuaço, im Herzen des Douro.",
@@ -21,6 +25,8 @@
       rest_p:"Regionale Küche mit einem Akzent aus der Ferne, Weine vom Douro und eine Aussicht, die keiner Vorstellung bedarf."
     },
     es:{
+      contact_h2:"Contacto",
+      contact_lead:"Para hablar con el grupo, colaboraciones y prensa.",
       hero_tag:"Sabores y lugares del <em>Duero.</em>",
       brands_h2:"Las marcas",
       brands_lead:"Casas familiares en Tabuaço, en el corazón del Duero.",
@@ -30,6 +36,8 @@
       rest_p:"Cocina regional con acento de fuera, vinos del Duero y unas vistas que no necesitan presentación."
     },
     fr:{
+      contact_h2:"Contact",
+      contact_lead:"Pour joindre le groupe, partenariats et presse.",
       hero_tag:"Saveurs et lieux du <em>Douro.</em>",
       brands_h2:"Les marques",
       brands_lead:"Des maisons familiales à Tabuaço, au cœur du Douro.",

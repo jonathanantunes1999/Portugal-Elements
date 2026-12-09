@@ -187,6 +187,36 @@ test('favicon_no_background', async () => {
   });
 });
 
+test('contacts', async () => {
+  await withPage(1280, async (page, errors) => {
+    const sec = page.locator('#contactos');
+    assert.strictEqual(await sec.count(), 1);
+    const mail = sec.locator('a[href^="mailto:"]');
+    assert.strictEqual(await mail.count(), 1);
+    assert.strictEqual(await mail.getAttribute('href'), 'mailto:tabuadaco@gmail.com');
+    assert.match(await sec.textContent(), /Tabuaço/);
+    // sem telefones: ficam nos sites de cada marca
+    assert.strictEqual(await sec.locator('a[href^="tel:"]').count(), 0);
+    // nenhum link morto na página
+    const dead = await page.$$eval('a[href="#"], a[href=""]', as => as.filter(a => !a.closest('[hidden]')).length);
+    assert.strictEqual(dead, 0, 'links mortos visíveis');
+    // fica antes do rodapé
+    assert.ok(await page.evaluate(() => document.querySelector('#contactos').compareDocumentPosition(document.querySelector('footer')) & 4));
+    // contraste do texto principal (cream com espresso) ≥ 4.5:1
+    const ratio = await page.evaluate(() => {
+      const lum = c => { const [r, g, b] = c.match(/\d+/g).slice(0, 3).map(Number).map(v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); return .2126 * r + .7152 * g + .0722 * b; };
+      const el = document.querySelector('#contactos .contact__lead');
+      const fg = lum(getComputedStyle(el).color), bg = lum(getComputedStyle(document.querySelector('#contactos')).backgroundColor);
+      const [a, b] = fg > bg ? [fg, bg] : [bg, fg]; return (a + .05) / (b + .05);
+    });
+    assert.ok(ratio >= 4.5, 'contraste ' + ratio.toFixed(2));
+    assert.deepStrictEqual(errors, []);
+  });
+  for (const w of [320, 390, 1280]) await withPage(w, async (page) => {
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `scroll horizontal a ${w}px`);
+  });
+});
+
 module.exports = { withPage, test };
 
 if (require.main === module) {
