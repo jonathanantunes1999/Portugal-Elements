@@ -210,6 +210,12 @@ test('contacts', async () => {
       const [a, b] = fg > bg ? [fg, bg] : [bg, fg]; return (a + .05) / (b + .05);
     });
     assert.ok(ratio >= 4.5, 'contraste ' + ratio.toFixed(2));
+    // faixa escura: nada de salto para branco/creme
+    const bgLum = await page.evaluate(() => {
+      const [r, g, b] = getComputedStyle(document.querySelector('#contactos')).backgroundColor.match(/\d+/g).slice(0, 3).map(Number).map(v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; });
+      return .2126 * r + .7152 * g + .0722 * b;
+    });
+    assert.ok(bgLum < 0.05, 'faixa de contactos demasiado clara: ' + bgLum.toFixed(3));
     assert.deepStrictEqual(errors, []);
   });
   for (const w of [320, 390, 1280]) await withPage(w, async (page) => {
