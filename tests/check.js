@@ -7,6 +7,7 @@ const path = require('path');
 const ROOT = path.join(__dirname, '..');
 const PORT = 8731;
 const URL = `http://127.0.0.1:${PORT}/`;
+const TABUA_URL = 'https://jonathanantunes1999.github.io/Tabua-d-aco-antigo/index.html';
 
 function startServer() {
   const srv = spawn('python3', ['-m', 'http.server', String(PORT), '--bind', '127.0.0.1'], { cwd: ROOT, stdio: 'ignore' });
@@ -48,9 +49,9 @@ test('lang_toggle', async () => {
 
 test('restaurant_card', async () => {
   await withPage(1280, async (page, errors) => {
-    const cards = page.locator('#marcas a.brand[href="https://www.restaurantetabuadaco.com/"]');
+    const cards = page.locator(`#marcas a.brand[href="${TABUA_URL}"]`);
     assert.strictEqual(await cards.count(), 1);
-    assert.strictEqual(await cards.first().getAttribute('href'), 'https://www.restaurantetabuadaco.com/');
+    assert.strictEqual(await cards.first().getAttribute('href'), TABUA_URL);
     assert.match(await cards.first().getAttribute('rel'), /noopener/);
     const alt = await cards.first().locator('img.brand__img').getAttribute('alt');
     assert.ok(alt && alt.trim().length > 0);
@@ -62,7 +63,7 @@ test('restaurant_card', async () => {
   const page = await browser.newPage();
   await page.route(/\.(png|webp|jpg|svg)$/, r => r.abort());
   await page.goto(URL);
-  assert.ok(await page.locator('#marcas a.brand[href="https://www.restaurantetabuadaco.com/"] .brand__name').isVisible());
+  assert.ok(await page.locator(`#marcas a.brand[href="${TABUA_URL}"] .brand__name`).isVisible());
   await browser.close();
 });
 
@@ -75,7 +76,7 @@ test('casa_dos_ruis_card', async () => {
     assert.match(await card.textContent(), /Casa dos Ruis/);
     assert.deepStrictEqual(errors, []);
     // Casa dos Ruis vem antes da Tábua d'Aço
-    const order = await page.evaluate(() => document.querySelector('#marcas a[href*="casadosruis"]').compareDocumentPosition(document.querySelector('#marcas a[href*="restaurantetabuadaco"]')));
+    const order = await page.evaluate(() => document.querySelector('#marcas a[href*="casadosruis"]').compareDocumentPosition(document.querySelector('#marcas a[href*="Tabua-d-aco"]')));
     assert.ok(order & 4 /* DOCUMENT_POSITION_FOLLOWING */);
   });
   const browser = await chromium.launch();
