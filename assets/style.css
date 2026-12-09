@@ -1,0 +1,38 @@
+:root{
+  --espresso:#211C17;
+  --cream:#F6F1E7;
+  --gold:#E7A81E;
+  --olive:#8FA028;
+  --ink:#2B241D;
+
+  --display:'Outfit',-apple-system,'Segoe UI',sans-serif;
+  --sans:'Figtree',-apple-system,'Segoe UI',sans-serif;
+  --mono:'Space Mono',ui-monospace,monospace;
+
+  --wrap:1180px;
+  --pad:clamp(20px,5vw,64px);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:var(--sans);background:var(--espresso);color:var(--cream);line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+img{max-width:100%;display:block}
+a{color:inherit;text-decoration:none}
+::selection{background:var(--gold);color:var(--espresso)}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:3px}
+.accent{color:var(--gold)}
+
+.header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px var(--pad);max-width:var(--wrap);margin:0 auto}
+.header__brand img{height:auto;width:clamp(120px,22vw,160px)}
+
+.lang{position:relative}
+.lang__btn{display:flex;align-items:center;gap:6px;background:none;border:1px solid rgba(246,241,231,.3);color:inherit;font:500 .8rem var(--mono);letter-spacing:.08em;padding:8px 12px;border-radius:999px;cursor:pointer}
+.lang__btn:hover{border-color:var(--gold)}
+.lang__menu{display:none;position:absolute;right:0;top:calc(100% + 6px);min-width:140px;background:var(--cream);color:var(--ink);border-radius:10px;padding:6px;box-shadow:0 14px 30px -12px rgba(0,0,0,.6);z-index:10}
+.lang.open .lang__menu{display:block}
+.lang__menu button{display:block;width:100%;text-align:left;background:none;border:0;font:500 .95rem var(--sans);padding:9px 12px;border-radius:7px;cursor:pointer;color:inherit}
+.lang__menu button:hover,.lang__menu button[aria-current="true"]{background:rgba(231,168,30,.25)}
+
+.hero{max-width:var(--wrap);margin:0 auto;padding:clamp(48px,12vw,140px) var(--pad)}
+.hero__title{font:200 clamp(2.2rem,6vw,4.6rem)/1.08 var(--display);letter-spacing:-.01em;max-width:16ch}
+.hero__sub{margin-top:20px;font-size:clamp(1rem,2vw,1.2rem);color:rgba(246,241,231,.75);max-width:44ch}
+.noscript{padding:var(--pad);text-align:center}

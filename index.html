@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Portugal Elements</title>
+<meta name="theme-color" content="#211C17">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;500&family=Figtree:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="header">
+  <a class="header__brand" href="#top" aria-label="Portugal Elements">
+    <img src="assets/logos/portugal-elements.svg" alt="Portugal Elements" width="160" height="41">
+  </a>
+  <div class="lang" id="lang">
+    <button class="lang__btn" id="langBtn" type="button" aria-haspopup="true" aria-expanded="false">
+      <span id="langLabel">PT</span>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+    </button>
+    <div class="lang__menu" role="menu">
+      <button type="button" role="menuitem" data-lang="pt" aria-current="true">Português</button>
+      <button type="button" role="menuitem" data-lang="en" aria-current="false">English</button>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <h1 class="hero__title" data-i18n="hero_h1">Sabores e lugares do <span class="accent">Douro.</span></h1>
+    <p class="hero__sub" data-i18n="hero_sub">Um grupo de marcas de família, em Tabuaço.</p>
+  </section>
+</main>
+
+<noscript><p class="noscript">Portugal Elements · Tabuaço, Douro, Portugal</p></noscript>
+<script src="assets/i18n.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

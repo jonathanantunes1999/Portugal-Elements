@@ -1,0 +1,62 @@
+// Testes do hub. Corre com: node tests/check.js
+const { chromium } = require('playwright');
+const { spawn } = require('child_process');
+const assert = require('assert');
+const path = require('path');
+
+const ROOT = path.join(__dirname, '..');
+const PORT = 8731;
+const URL = `http://127.0.0.1:${PORT}/`;
+
+function startServer() {
+  const srv = spawn('python3', ['-m', 'http.server', String(PORT), '--bind', '127.0.0.1'], { cwd: ROOT, stdio: 'ignore' });
+  return new Promise(r => setTimeout(() => r(srv), 600));
+}
+
+// Abre a página numa viewport de `width` px e passa (page, consoleErrors) a fn.
+async function withPage(width, fn, opts = {}) {
+  const browser = await chromium.launch();
+  const ctx = await browser.newContext({ viewport: { width, height: 900 }, ...opts });
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on('pageerror', e => errors.push(String(e)));
+  page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
+  try { await page.goto(URL); await fn(page, errors); }
+  finally { await browser.close(); }
+}
+
+const tests = [];
+const test = (name, fn) => tests.push([name, fn]);
+
+test('lang_toggle', async () => {
+  await withPage(1280, async (page, errors) => {
+    assert.strictEqual(await page.evaluate(() => document.documentElement.lang), 'pt');
+    const ptH1 = await page.textContent('h1');
+    await page.click('#langBtn');
+    await page.click('button[data-lang="en"]');
+    assert.notStrictEqual(await page.textContent('h1'), ptH1);
+    assert.strictEqual(await page.evaluate(() => document.documentElement.lang), 'en');
+    await page.reload();
+    assert.strictEqual(await page.evaluate(() => document.documentElement.lang), 'en');
+    await page.evaluate(() => localStorage.setItem('lang', 'fr'));
+    await page.reload();
+    assert.strictEqual(await page.evaluate(() => document.documentElement.lang), 'pt');
+    assert.strictEqual(await page.textContent('h1'), ptH1);
+    assert.deepStrictEqual(errors, []);
+  });
+});
+
+module.exports = { withPage, test };
+
+if (require.main === module) {
+  (async () => {
+    const srv = await startServer();
+    let failed = 0;
+    for (const [name, fn] of tests) {
+      try { await fn(); console.log('PASS', name); }
+      catch (e) { failed++; console.log('FAIL', name, '\n  ', String(e.message).split('\n')[0]); }
+    }
+    srv.kill();
+    process.exit(failed ? 1 : 0);
+  })();
+}
