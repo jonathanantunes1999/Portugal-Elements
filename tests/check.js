@@ -141,6 +141,27 @@ test('languages', async () => {
   });
 });
 
+test('footer_credit', async () => {
+  await withPage(1280, async (page, errors) => {
+    const link = page.locator('footer a[href="https://blankstudios.pt/"]');
+    assert.strictEqual(await link.count(), 1);
+    assert.match((await link.locator('xpath=..').textContent()).replace(/\s+/g, ' ').trim(), /Design by Blank Studios/);
+    assert.match(await link.getAttribute('rel'), /noopener/);
+    // é a última coisa da página
+    const last = await page.evaluate(() => document.body.querySelector('footer').nextElementSibling);
+    assert.ok(last === null || ['SCRIPT', 'NOSCRIPT'].includes(await page.evaluate(() => document.body.querySelector('footer').nextElementSibling.tagName)));
+    // mantém-se igual em todas as línguas
+    for (const code of ['en', 'de', 'es', 'fr']) {
+      await page.click('#langBtn'); await page.click(`#lang button[data-lang="${code}"]`);
+      assert.match((await page.locator('footer').textContent()).replace(/\s+/g, ' '), /Design by Blank Studios/);
+    }
+    assert.deepStrictEqual(errors, []);
+  });
+  for (const w of [320, 1280]) await withPage(w, async (page) => {
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `scroll horizontal a ${w}px`);
+  });
+});
+
 module.exports = { withPage, test };
 
 if (require.main === module) {

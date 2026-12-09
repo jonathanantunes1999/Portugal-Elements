@@ -85,3 +85,9 @@ a{color:inherit;text-decoration:none}
   .brand,.brand__go,.brand__name{transition:none}
 }
 .noscript{padding:var(--pad);text-align:center}
+
+/* ---------- rodapé ---------- */
+.footer{width:calc(100% - 2*var(--pad));max-width:calc(var(--wrap) - 2*var(--pad));margin:0 auto;padding:24px 0 32px;border-top:1px solid var(--line);
+  display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px;font-size:.85rem;color:rgba(246,241,231,.6)}
+.footer a{color:var(--cream);border-bottom:1px solid rgba(231,168,30,.6);padding-bottom:1px;transition:color .2s,border-color .2s}
+.footer a:hover{color:var(--gold);border-color:var(--gold)}
