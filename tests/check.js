@@ -66,6 +66,26 @@ test('restaurant_card', async () => {
   await browser.close();
 });
 
+test('casa_dos_ruis_card', async () => {
+  await withPage(1280, async (page, errors) => {
+    const card = page.locator('#destaques a.card--feature[href="https://www.casadosruis.com/"]');
+    assert.strictEqual(await card.count(), 1);
+    assert.match(await card.getAttribute('rel'), /noopener/);
+    assert.ok((await card.locator('img.card__logo').getAttribute('alt')).trim().length > 0);
+    assert.match(await card.textContent(), /Casa dos Ruis/);
+    assert.deepStrictEqual(errors, []);
+    // destaques vêm antes do restaurante
+    const order = await page.evaluate(() => document.querySelector('#destaques').compareDocumentPosition(document.querySelector('#restaurante')));
+    assert.ok(order & 4 /* DOCUMENT_POSITION_FOLLOWING */);
+  });
+  const browser = await chromium.launch();
+  const page = await browser.newPage();
+  await page.route(/\.(png|webp|jpg|svg)$/, r => r.abort());
+  await page.goto(URL);
+  assert.ok(await page.locator('#destaques a.card--feature .card__name').first().isVisible());
+  await browser.close();
+});
+
 module.exports = { withPage, test };
 
 if (require.main === module) {

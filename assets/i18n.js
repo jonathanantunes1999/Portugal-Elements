@@ -5,6 +5,10 @@
     en:{
       hero_h1:"Flavours and places of the <span class='accent'>Douro.</span>",
       hero_sub:"A family group of brands, in Tabuaço.",
+      feat_h2:"Featured",
+      ruis_kicker:"Stay · Tabuaço · Douro",
+      ruis_p:"A boutique stay in the heart of the Douro, for those who want to stay and live the region.",
+      ruis_cta:"Visit the site →",
       rest_h2:"The restaurant",
       rest_kicker:"Restaurant · Tabuaço · since 2003",
       rest_p:"Regional cooking with an accent from afar, Douro wines and a view that needs no introduction.",

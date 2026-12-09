@@ -56,3 +56,10 @@ a{color:inherit;text-decoration:none}
   .card--main .card__body{max-width:560px}
 }
 @media(prefers-reduced-motion:reduce){.card{transition:none}.card:hover{transform:none}}
+
+.grid{display:grid;grid-template-columns:1fr;gap:20px}
+@media(min-width:900px){.grid{grid-template-columns:repeat(2,1fr)}}
+.card--feature{display:grid;align-items:end;min-height:360px;
+  background:linear-gradient(180deg,rgba(33,28,23,.1),rgba(33,28,23,.85)),linear-gradient(135deg,#5A3629,#2A231C)}
+.card--feature .card__logo{position:absolute;top:24px;left:26px;width:clamp(130px,20vw,190px);height:auto}
+.card--feature .card__body{display:flex;flex-direction:column;gap:10px;padding:clamp(22px,4vw,36px);padding-top:190px}
