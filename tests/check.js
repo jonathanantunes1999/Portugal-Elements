@@ -269,6 +269,24 @@ test('lang_lowkey', async () => {
   });
 });
 
+test('lang_menu_dark', async () => {
+  await withPage(1280, async (page) => {
+    await page.click('#langBtn');
+    assert.ok(await page.locator('#lang .lang__menu').isVisible());
+    const r = await page.evaluate(() => {
+      const lin = v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; };
+      const lum = c => { const [r, g, b] = c.match(/[\d.]+/g).slice(0, 3).map(Number).map(lin); return .2126 * r + .7152 * g + .0722 * b; };
+      const menu = document.querySelector('#lang .lang__menu');
+      const item = menu.querySelector('button:not([aria-current="true"])');
+      const bg = lum(getComputedStyle(menu).backgroundColor), fg = lum(getComputedStyle(item).color);
+      const [a, b] = fg > bg ? [fg, bg] : [bg, fg];
+      return { bg, ratio: (a + .05) / (b + .05) };
+    });
+    assert.ok(r.bg < 0.05, 'menu demasiado claro: ' + r.bg.toFixed(3));
+    assert.ok(r.ratio >= 4.5, 'contraste do menu ' + r.ratio.toFixed(2));
+  });
+});
+
 module.exports = { withPage, test };
 
 if (require.main === module) {
