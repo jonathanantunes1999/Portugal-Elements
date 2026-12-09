@@ -255,6 +255,20 @@ test('shop_soon', async () => {
   });
 });
 
+test('lang_lowkey', async () => {
+  await withPage(1280, async (page) => {
+    const st = await page.$eval('#langBtn', e => { const c = getComputedStyle(e); const r = e.getBoundingClientRect(); return { bw: c.borderTopWidth, bg: c.backgroundColor, h: r.height, w: r.width, shadow: c.textShadow }; });
+    assert.strictEqual(st.bw, '0px', 'sem contorno');
+    assert.strictEqual(st.bg, 'rgba(0, 0, 0, 0)', 'sem fundo');
+    assert.ok(st.h >= 40 && st.w >= 44, `área de toque pequena ${st.w}x${st.h}`);
+    assert.notStrictEqual(st.shadow, 'none', 'precisa de sombra no texto para ler sobre a foto');
+    // continua visível com o teclado
+    await page.focus('#langBtn'); await page.keyboard.press('Shift+Tab'); await page.keyboard.press('Tab');
+    const outline = await page.$eval('#langBtn', e => getComputedStyle(e).outlineStyle);
+    assert.notStrictEqual(outline, 'none', 'foco do teclado invisível');
+  });
+});
+
 module.exports = { withPage, test };
 
 if (require.main === module) {
