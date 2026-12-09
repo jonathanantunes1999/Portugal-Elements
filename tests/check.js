@@ -46,6 +46,26 @@ test('lang_toggle', async () => {
   });
 });
 
+test('restaurant_card', async () => {
+  await withPage(1280, async (page, errors) => {
+    const cards = page.locator('a.card--main');
+    assert.strictEqual(await cards.count(), 1);
+    assert.strictEqual(await cards.first().getAttribute('href'), 'https://www.restaurantetabuadaco.com/');
+    assert.match(await cards.first().getAttribute('rel'), /noopener/);
+    const alt = await cards.first().locator('img.card__logo').getAttribute('alt');
+    assert.ok(alt && alt.trim().length > 0);
+    assert.match(await cards.first().textContent(), /Tábua d'Aço/);
+    assert.deepStrictEqual(errors, []);
+  });
+  // com as imagens bloqueadas o nome continua visível
+  const browser = await chromium.launch();
+  const page = await browser.newPage();
+  await page.route(/\.(png|webp|jpg|svg)$/, r => r.abort());
+  await page.goto(URL);
+  assert.ok(await page.locator('a.card--main .card__name').isVisible());
+  await browser.close();
+});
+
 module.exports = { withPage, test };
 
 if (require.main === module) {

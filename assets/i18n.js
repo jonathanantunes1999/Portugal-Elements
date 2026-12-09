@@ -4,7 +4,11 @@
   var T={
     en:{
       hero_h1:"Flavours and places of the <span class='accent'>Douro.</span>",
-      hero_sub:"A family group of brands, in Tabuaço."
+      hero_sub:"A family group of brands, in Tabuaço.",
+      rest_h2:"The restaurant",
+      rest_kicker:"Restaurant · Tabuaço · since 2003",
+      rest_p:"Regional cooking with an accent from afar, Douro wines and a view that needs no introduction.",
+      rest_cta:"Visit the site →"
     }
   };
   var originals=null;
