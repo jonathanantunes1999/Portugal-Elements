@@ -3,6 +3,10 @@
 (function(){
   var T={
     en:{
+      shop_name:"Online shop",
+      shop_kicker:"Olive oil · Vinho verde",
+      shop_p:"Olive oil and vinho verde, with a catalogue and online ordering.",
+      soon:"Coming soon",
       contact_h2:"Contact",
       contact_lead:"For the group, partnerships and press.",
       hero_tag:"Flavours and places of the <em>Douro.</em>",
@@ -14,6 +18,10 @@
       rest_p:"Regional cooking with an accent from afar, Douro wines and a view that needs no introduction."
     },
     de:{
+      shop_name:"Online-Shop",
+      shop_kicker:"Olivenöl · Vinho Verde",
+      shop_p:"Olivenöl und Vinho Verde, mit Katalog und Online-Bestellung.",
+      soon:"Demnächst",
       contact_h2:"Kontakt",
       contact_lead:"Für die Gruppe, Partnerschaften und Presse.",
       hero_tag:"Geschmack und Orte des <em>Douro.</em>",
@@ -25,6 +33,10 @@
       rest_p:"Regionale Küche mit einem Akzent aus der Ferne, Weine vom Douro und eine Aussicht, die keiner Vorstellung bedarf."
     },
     es:{
+      shop_name:"Tienda online",
+      shop_kicker:"Aceite · Vinho verde",
+      shop_p:"Aceite de oliva y vinho verde, con catálogo y pedidos online.",
+      soon:"Próximamente",
       contact_h2:"Contacto",
       contact_lead:"Para hablar con el grupo, colaboraciones y prensa.",
       hero_tag:"Sabores y lugares del <em>Duero.</em>",
@@ -36,6 +48,10 @@
       rest_p:"Cocina regional con acento de fuera, vinos del Duero y unas vistas que no necesitan presentación."
     },
     fr:{
+      shop_name:"Boutique en ligne",
+      shop_kicker:"Huile d'olive · Vinho verde",
+      shop_p:"Huile d'olive et vinho verde, avec catalogue et commande en ligne.",
+      soon:"Bientôt",
       contact_h2:"Contact",
       contact_lead:"Pour joindre le groupe, partenariats et presse.",
       hero_tag:"Saveurs et lieux du <em>Douro.</em>",

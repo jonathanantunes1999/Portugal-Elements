@@ -223,6 +223,38 @@ test('contacts', async () => {
   });
 });
 
+test('shop_soon', async () => {
+  await withPage(1280, async (page, errors) => {
+    const rows = page.locator('#marcas .brand');
+    const soon = page.locator('#marcas .brand--soon');
+    assert.strictEqual(await soon.count(), 1);
+    // não é um link (ainda não há destino) e fica depois das marcas já no ar
+    assert.strictEqual(await soon.evaluate(e => e.tagName), 'DIV');
+    assert.strictEqual(await soon.locator('a').count(), 0);
+    assert.strictEqual(await soon.getAttribute('href'), null);
+    assert.strictEqual(await rows.last().evaluate(e => e.classList.contains('brand--soon')), true);
+    assert.match(await soon.textContent(), /Em breve/);
+    assert.match(await soon.textContent(), /[Aa]zeite/);
+    assert.match(await soon.textContent(), /[Vv]inho verde/);
+    // sem nome inventado nem promessas de pagamento/gateway
+    assert.doesNotMatch(await soon.textContent(), /MB WAY|Multibanco|Shopify|Eupago|Ifthenpay|Easypay/i);
+    // não parece clicável
+    assert.notStrictEqual(await soon.evaluate(e => getComputedStyle(e).cursor), 'pointer');
+    // numeração contínua
+    assert.deepStrictEqual(await page.$$eval('#marcas .brand__n', ns => ns.map(n => n.textContent)), ['01', '02', '03']);
+    assert.deepStrictEqual(errors, []);
+  });
+  // "Em breve" traduzido em todas as línguas
+  await withPage(1280, async (page) => {
+    const seen = new Set();
+    for (const code of ['pt', 'en', 'de', 'es', 'fr']) {
+      await page.click('#langBtn'); await page.click(`#lang button[data-lang="${code}"]`);
+      seen.add((await page.textContent('#marcas .brand--soon .brand__go')).trim());
+    }
+    assert.strictEqual(seen.size, 5);
+  });
+});
+
 module.exports = { withPage, test };
 
 if (require.main === module) {

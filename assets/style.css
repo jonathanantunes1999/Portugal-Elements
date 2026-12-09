@@ -63,19 +63,28 @@ a{color:inherit;text-decoration:none}
 .brand__name{font:300 clamp(1.7rem,4vw,2.2rem)/1.1 var(--serif);transition:color .25s}
 .brand__kicker{font:400 .85rem var(--sans);color:rgba(246,241,231,.65);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .brand__text{grid-area:text;color:rgba(246,241,231,.8);font-size:.98rem;min-height:4.8em;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.brand__go{grid-area:go;font:300 1.6rem/1 var(--sans);color:var(--gold);transition:transform .25s ease}
+.brand__go{grid-area:go;justify-self:end;text-align:right;font:300 1.6rem/1 var(--sans);color:var(--gold);transition:transform .25s ease}
 .brand:hover{background:rgba(246,241,231,.04)}
 .brand:hover .brand__name{color:var(--gold)}
 .brand:hover .brand__go{transform:translate(4px,-4px)}
 
 @media(min-width:900px){
-  .brand{grid-template-columns:40px 200px 1fr 1.2fr 32px;
+  .brand{grid-template-columns:40px 200px 1fr 1.2fr 96px;
     grid-template-areas:"n logo main text go";gap:0 32px;padding:28px 12px;height:148px}
   .brand__n{display:block;grid-area:n}
   .brand__logo{width:200px;height:92px}
   .brand__text{min-height:0}
   .brand:hover{padding-left:20px}
 }
+
+/* linha ainda sem destino: mesmo formato, sem hover nem link */
+.brand--soon{cursor:default}
+.brand--soon:hover{background:none}
+.brand--soon:hover .brand__name{color:inherit}
+.brand--soon .brand__go{font:300 italic 1rem/1.2 var(--serif);color:rgba(246,241,231,.65)}
+.brand--soon:hover .brand__go{transform:none}
+.brand__img--mark{width:auto;height:64px;opacity:.35}
+@media(min-width:900px){.brand--soon:hover{padding-left:12px}}
 
 /* entrada suave (só com JS; respeita reduced-motion) */
 .js .brand{opacity:0;transform:translateY(14px)}
