@@ -31,28 +31,28 @@ const test = (name, fn) => tests.push([name, fn]);
 test('lang_toggle', async () => {
   await withPage(1280, async (page, errors) => {
     assert.strictEqual(await page.evaluate(() => document.documentElement.lang), 'pt');
-    const ptH1 = await page.textContent('h1');
+    const ptH1 = await page.textContent('.hero__tag');
     await page.click('#langBtn');
     await page.click('button[data-lang="en"]');
-    assert.notStrictEqual(await page.textContent('h1'), ptH1);
+    assert.notStrictEqual(await page.textContent('.hero__tag'), ptH1);
     assert.strictEqual(await page.evaluate(() => document.documentElement.lang), 'en');
     await page.reload();
     assert.strictEqual(await page.evaluate(() => document.documentElement.lang), 'en');
     await page.evaluate(() => localStorage.setItem('lang', 'fr'));
     await page.reload();
     assert.strictEqual(await page.evaluate(() => document.documentElement.lang), 'pt');
-    assert.strictEqual(await page.textContent('h1'), ptH1);
+    assert.strictEqual(await page.textContent('.hero__tag'), ptH1);
     assert.deepStrictEqual(errors, []);
   });
 });
 
 test('restaurant_card', async () => {
   await withPage(1280, async (page, errors) => {
-    const cards = page.locator('#marcas a.card[href="https://www.restaurantetabuadaco.com/"]');
+    const cards = page.locator('#marcas a.brand[href="https://www.restaurantetabuadaco.com/"]');
     assert.strictEqual(await cards.count(), 1);
     assert.strictEqual(await cards.first().getAttribute('href'), 'https://www.restaurantetabuadaco.com/');
     assert.match(await cards.first().getAttribute('rel'), /noopener/);
-    const alt = await cards.first().locator('img.card__logo').getAttribute('alt');
+    const alt = await cards.first().locator('img.brand__img').getAttribute('alt');
     assert.ok(alt && alt.trim().length > 0);
     assert.match(await cards.first().textContent(), /Tábua d'Aço/);
     assert.deepStrictEqual(errors, []);
@@ -62,16 +62,16 @@ test('restaurant_card', async () => {
   const page = await browser.newPage();
   await page.route(/\.(png|webp|jpg|svg)$/, r => r.abort());
   await page.goto(URL);
-  assert.ok(await page.locator('#marcas a.card[href="https://www.restaurantetabuadaco.com/"] .card__name').isVisible());
+  assert.ok(await page.locator('#marcas a.brand[href="https://www.restaurantetabuadaco.com/"] .brand__name').isVisible());
   await browser.close();
 });
 
 test('casa_dos_ruis_card', async () => {
   await withPage(1280, async (page, errors) => {
-    const card = page.locator('#marcas a.card[href="https://www.casadosruis.com/"]');
+    const card = page.locator('#marcas a.brand[href="https://www.casadosruis.com/"]');
     assert.strictEqual(await card.count(), 1);
     assert.match(await card.getAttribute('rel'), /noopener/);
-    assert.ok((await card.locator('img.card__logo').getAttribute('alt')).trim().length > 0);
+    assert.ok((await card.locator('img.brand__img').getAttribute('alt')).trim().length > 0);
     assert.match(await card.textContent(), /Casa dos Ruis/);
     assert.deepStrictEqual(errors, []);
     // Casa dos Ruis vem antes da Tábua d'Aço
@@ -82,19 +82,34 @@ test('casa_dos_ruis_card', async () => {
   const page = await browser.newPage();
   await page.route(/\.(png|webp|jpg|svg)$/, r => r.abort());
   await page.goto(URL);
-  assert.ok(await page.locator('#marcas a.card .card__name').first().isVisible());
+  assert.ok(await page.locator('#marcas a.brand .brand__name').first().isVisible());
   await browser.close();
 });
 
-test('cards_uniform', async () => {
+test('brands_uniform', async () => {
   for (const width of [1280, 768, 390]) {
     await withPage(width, async (page) => {
-      const boxes = await page.$$eval('#marcas .card', els => els.map(e => { const r = e.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; }));
+      const boxes = await page.$$eval('#marcas .brand', els => els.map(e => { const r = e.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; }));
       assert.ok(boxes.length >= 2, `esperava >=2 cartões em #marcas a ${width}px`);
       boxes.forEach(b => assert.deepStrictEqual(b, boxes[0], `cartões com tamanhos diferentes a ${width}px: ${JSON.stringify(boxes)}`));
       // mesma estrutura em todos
-      const shapes = await page.$$eval('#marcas .card', els => els.map(e => [...e.querySelectorAll('.card__logo,.card__kicker,.card__name,.card__text,.card__cta')].map(x => x.className).join('|')));
+      const shapes = await page.$$eval('#marcas .brand', els => els.map(e => [...e.querySelectorAll('.card__logo,.card__kicker,.brand__name,.card__text,.card__cta')].map(x => x.className).join('|')));
       shapes.forEach(sh => assert.strictEqual(sh, shapes[0]));
+    });
+  }
+});
+
+test('hero', async () => {
+  await withPage(1280, async (page, errors) => {
+    assert.strictEqual(await page.locator('h1').count(), 1);
+    assert.strictEqual(await page.locator('h1 img').getAttribute('alt'), 'Portugal Elements');
+    await page.waitForLoadState('load');
+    assert.ok(await page.$eval('.hero__photo', i => i.complete && i.naturalWidth > 1000), 'foto do hero não carregou');
+    assert.deepStrictEqual(errors, []);
+  });
+  for (const w of [320, 390, 1280]) {
+    await withPage(w, async (page) => {
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `scroll horizontal a ${w}px`);
     });
   }
 });

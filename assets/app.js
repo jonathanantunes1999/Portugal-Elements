@@ -30,3 +30,21 @@
   try{saved=localStorage.getItem('lang');}catch(e){}
   if(saved&&saved!=='pt') select(saved);
 })();
+
+/* entrada das marcas ao entrar no ecrã */
+(function(){
+  var rows=document.querySelectorAll('.brand');
+  var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(reduce||!('IntersectionObserver' in window)||!rows.length) return;
+  document.documentElement.classList.add('js');
+  var io=new IntersectionObserver(function(es){
+    es.forEach(function(e){
+      if(e.isIntersecting){
+        var i=Array.prototype.indexOf.call(rows,e.target);
+        e.target.style.transitionDelay=(i*70)+'ms';
+        e.target.classList.add('in');io.unobserve(e.target);
+      }
+    });
+  },{threshold:.15});
+  rows.forEach(function(r){io.observe(r);});
+})();

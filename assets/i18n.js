@@ -3,13 +3,13 @@
 (function(){
   var T={
     en:{
-      hero_h1:"Flavours and places of the <span class='accent'>Douro.</span>",
-      hero_sub:"A family group of brands, in Tabuaço.",
+      hero_tag:"Flavours and places of the <em>Douro.</em>",
       brands_h2:"The brands",
-      ruis_kicker:"Stay · Tabuaço · Douro",
+      brands_lead:"Family-run houses in Tabuaço, in the heart of the Douro.",
+      ruis_kicker:"Stay · Tabuaço",
       ruis_p:"A boutique stay in the heart of the Douro, for those who want to stay and live the region.",
       ruis_cta:"Visit the site →",
-      rest_kicker:"Restaurant · Tabuaço · Douro",
+      rest_kicker:"Restaurant · Tabuaço",
       rest_p:"Regional cooking with an accent from afar, Douro wines and a view that needs no introduction.",
       rest_cta:"Visit the site →"
     }
