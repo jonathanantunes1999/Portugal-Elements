@@ -5,9 +5,36 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Portugal Elements</title>
 <meta name="theme-color" content="#211C17">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;500&family=Figtree:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;1,6..72,300;1,6..72,400&display=swap" rel="stylesheet">
+<meta name="description" content="Portugal Elements: casas de família em Tabuaço, no coração do Douro. Alojamento boutique, restaurante e, em breve, uma loja online de azeite e vinho verde.">
+<link rel="canonical" href="https://www.portugalelements.com/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_PT">
+<meta property="og:site_name" content="Portugal Elements">
+<meta property="og:title" content="Portugal Elements · Sabores e lugares do Douro">
+<meta property="og:description" content="Casas de família em Tabuaço, no coração do Douro: Casa dos Ruis, Tábua d'Aço e, em breve, uma loja online.">
+<meta property="og:url" content="https://www.portugalelements.com/">
+<meta property="og:image" content="https://www.portugalelements.com/assets/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Portugal Elements, sobre uma vinha em socalcos no Douro">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  "@id": "https://www.portugalelements.com/#organization",
+  "name": "Portugal Elements",
+  "url": "https://www.portugalelements.com/",
+  "logo": "https://www.portugalelements.com/assets/apple-touch-icon.png",
+  "address": {"@type": "PostalAddress", "addressLocality": "Tabuaço", "addressCountry": "PT"},
+  "subOrganization": [
+    {"@type": "LodgingBusiness", "name": "Casa dos Ruis", "url": "https://www.casadosruis.com/"},
+    {"@type": "Restaurant", "name": "Tábua d'Aço", "url": "https://www.restaurantetabuadaco.com/"}
+  ]
+}
+</script>
+<link rel="preload" href="assets/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="assets/favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
@@ -21,19 +48,19 @@
       <span id="langLabel">PT</span>
       <svg class="lang__chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
     </button>
-    <div class="lang__menu" role="menu">
-      <button type="button" role="menuitem" data-lang="pt" aria-current="true"><svg viewBox="0 0 30 20" width="22" height="15" aria-hidden="true"><rect width="12" height="20" fill="#046A38"/><rect x="12" width="18" height="20" fill="#DA291C"/><circle cx="12" cy="10" r="5" fill="#FFE900" stroke="#fff" stroke-width=".7"/><circle cx="12" cy="10" r="3" fill="#DA291C"/></svg> Português</button>
-      <button type="button" role="menuitem" data-lang="en" aria-current="false"><svg viewBox="0 0 30 20" width="22" height="15" aria-hidden="true"><rect width="30" height="20" fill="#012169"/><path d="M0 0l30 20M30 0L0 20" stroke="#fff" stroke-width="4"/><path d="M15 0v20M0 10h30" stroke="#fff" stroke-width="6"/><path d="M15 0v20M0 10h30" stroke="#C8102E" stroke-width="3.5"/></svg> English</button>
-      <button type="button" role="menuitem" data-lang="de" aria-current="false"><svg viewBox="0 0 30 20" width="22" height="15" aria-hidden="true"><rect width="30" height="20" fill="#000"/><rect y="6.667" width="30" height="6.667" fill="#DD0000"/><rect y="13.333" width="30" height="6.667" fill="#FFCE00"/></svg> Deutsch</button>
-      <button type="button" role="menuitem" data-lang="es" aria-current="false"><svg viewBox="0 0 30 20" width="22" height="15" aria-hidden="true"><rect width="30" height="20" fill="#AA151B"/><rect y="5" width="30" height="10" fill="#F1BF00"/></svg> Español</button>
-      <button type="button" role="menuitem" data-lang="fr" aria-current="false"><svg viewBox="0 0 30 20" width="22" height="15" aria-hidden="true"><rect width="10" height="20" fill="#0055A4"/><rect x="10" width="10" height="20" fill="#fff"/><rect x="20" width="10" height="20" fill="#EF4135"/></svg> Français</button>
+    <div class="lang__menu">
+      <button type="button" lang="pt" data-lang="pt" aria-current="true"><svg viewBox="0 0 30 20" width="22" height="15" aria-hidden="true"><rect width="12" height="20" fill="#046A38"/><rect x="12" width="18" height="20" fill="#DA291C"/><circle cx="12" cy="10" r="5" fill="#FFE900" stroke="#fff" stroke-width=".7"/><circle cx="12" cy="10" r="3" fill="#DA291C"/></svg> Português</button>
+      <button type="button" lang="en" data-lang="en" aria-current="false"><svg viewBox="0 0 30 20" width="22" height="15" aria-hidden="true"><rect width="30" height="20" fill="#012169"/><path d="M0 0l30 20M30 0L0 20" stroke="#fff" stroke-width="4"/><path d="M15 0v20M0 10h30" stroke="#fff" stroke-width="6"/><path d="M15 0v20M0 10h30" stroke="#C8102E" stroke-width="3.5"/></svg> English</button>
+      <button type="button" lang="de" data-lang="de" aria-current="false"><svg viewBox="0 0 30 20" width="22" height="15" aria-hidden="true"><rect width="30" height="20" fill="#000"/><rect y="6.667" width="30" height="6.667" fill="#DD0000"/><rect y="13.333" width="30" height="6.667" fill="#FFCE00"/></svg> Deutsch</button>
+      <button type="button" lang="es" data-lang="es" aria-current="false"><svg viewBox="0 0 30 20" width="22" height="15" aria-hidden="true"><rect width="30" height="20" fill="#AA151B"/><rect y="5" width="30" height="10" fill="#F1BF00"/></svg> Español</button>
+      <button type="button" lang="fr" data-lang="fr" aria-current="false"><svg viewBox="0 0 30 20" width="22" height="15" aria-hidden="true"><rect width="10" height="20" fill="#0055A4"/><rect x="10" width="10" height="20" fill="#fff"/><rect x="20" width="10" height="20" fill="#EF4135"/></svg> Français</button>
     </div>
   </div>
 </header>
 
 <main id="top">
   <section class="hero">
-    <img class="hero__photo" src="assets/hero-vinhas.webp" alt="Vinhas em socalcos sobre o rio Douro" width="1600" height="900" fetchpriority="high">
+    <img class="hero__photo" src="assets/hero-vinhas.webp" alt="Vinhas em socalcos sobre o rio Douro" data-i18n-alt="hero_alt" width="1600" height="900" fetchpriority="high">
     <div class="hero__content">
       <h1 class="hero__logo"><img src="assets/logos/portugal-elements.svg" alt="Portugal Elements" width="560" height="143"></h1>
       <p class="hero__tag" data-i18n="hero_tag">Sabores e lugares do <em>Douro.</em></p>

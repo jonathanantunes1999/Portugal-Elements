@@ -287,6 +287,138 @@ test('lang_menu_dark', async () => {
   });
 });
 
+// ---------- auditoria ----------
+test('no_truncation', async () => {
+  for (const w of [320, 390, 768, 900, 1000, 1100, 1280]) {
+    await withPage(w, async (page) => {
+      for (const code of ['pt', 'en', 'de', 'es', 'fr']) {
+        await page.evaluate(c => localStorage.setItem('lang', c), code); await page.reload();
+        const cut = await page.$$eval('.brand__text,.brand__kicker,.brand__name', els => els.filter(e => e.scrollHeight > e.clientHeight + 1 || e.scrollWidth > e.clientWidth + 1).map(e => e.textContent.trim().slice(0, 30)));
+        assert.deepStrictEqual(cut, [], `texto cortado a ${w}px em ${code}`);
+        const hs = await page.$$eval('#marcas .brand', els => els.map(e => Math.round(e.getBoundingClientRect().height)));
+        assert.strictEqual(new Set(hs).size, 1, `alturas diferentes a ${w}px em ${code}: ${hs}`);
+      }
+    });
+  }
+});
+
+test('head_seo', async () => {
+  await withPage(1280, async (page) => {
+    const h = await page.evaluate(() => ({
+      desc: document.querySelector('meta[name=description]')?.content || '',
+      canon: document.querySelector('link[rel=canonical]')?.href || '',
+      og: Object.fromEntries([...document.querySelectorAll('meta[property^="og:"]')].map(m => [m.getAttribute('property'), m.content])),
+      tw: document.querySelector('meta[name="twitter:card"]')?.content || '',
+      ld: [...document.querySelectorAll('script[type="application/ld+json"]')].map(x => x.textContent),
+    }));
+    assert.ok(h.desc.length >= 50 && h.desc.length <= 170, 'description ' + h.desc.length);
+    assert.strictEqual(h.canon, 'https://www.portugalelements.com/');
+    for (const k of ['og:title', 'og:description', 'og:image', 'og:url', 'og:type', 'og:locale']) assert.ok(h.og[k], 'falta ' + k);
+    assert.match(h.og['og:image'], /^https:\/\/www\.portugalelements\.com\/assets\/og-image\.jpg/);
+    assert.strictEqual(h.tw, 'summary_large_image');
+    assert.strictEqual(h.ld.length, 1);
+    const ld = JSON.parse(h.ld[0]);
+    assert.strictEqual(ld['@type'], 'Organization');
+    assert.strictEqual(ld.url, 'https://www.portugalelements.com/');
+    const subs = ld.subOrganization || [];
+    assert.deepStrictEqual(subs.map(x => x['@type']).sort(), ['LodgingBusiness', 'Restaurant']);
+    subs.forEach(x => assert.ok(/^https:\/\//.test(x.url)));
+    // ficheiros de apoio
+    for (const f of ['robots.txt', 'sitemap.xml', '404.html', 'assets/og-image.jpg']) {
+      const r = await page.request.get(URL + f); assert.strictEqual(r.status(), 200, f);
+    }
+    assert.match(await (await page.request.get(URL + 'sitemap.xml')).text(), /https:\/\/www\.portugalelements\.com\//);
+    assert.match(await (await page.request.get(URL + 'robots.txt')).text(), /Sitemap: https:\/\/www\.portugalelements\.com\/sitemap\.xml/);
+    const og = await page.evaluate(async () => { const i = new Image(); i.src = '/assets/og-image.jpg'; await i.decode(); return [i.width, i.height]; });
+    assert.deepStrictEqual(og, [1200, 630]);
+  });
+});
+
+test('lang_menu_a11y', async () => {
+  await withPage(1280, async (page) => {
+    assert.strictEqual(await page.locator('[role="menu"],[role="menuitem"]').count(), 0, 'roles de menu exigem setas; usar botões simples');
+    assert.strictEqual(await page.locator('#lang .lang__menu button[lang]').count(), 5, 'cada opção declara a sua língua');
+    await page.focus('#langBtn'); await page.keyboard.press('Enter');
+    assert.strictEqual(await page.getAttribute('#langBtn', 'aria-expanded'), 'true');
+    await page.keyboard.press('Tab');
+    assert.strictEqual(await page.evaluate(() => document.activeElement.dataset.lang), 'pt', 'Tab deve entrar no menu');
+    await page.keyboard.press('Escape');
+    assert.strictEqual(await page.getAttribute('#langBtn', 'aria-expanded'), 'false', 'Escape fecha');
+    assert.strictEqual(await page.evaluate(() => document.activeElement.id), 'langBtn', 'foco volta ao botão');
+    // escolher com o teclado fecha e devolve o foco
+    await page.keyboard.press('Enter'); await page.keyboard.press('Tab'); await page.keyboard.press('Tab'); await page.keyboard.press('Enter');
+    assert.strictEqual(await page.evaluate(() => document.documentElement.lang), 'en');
+    assert.strictEqual(await page.evaluate(() => document.activeElement.id), 'langBtn');
+    assert.strictEqual(await page.getAttribute('#langBtn', 'aria-expanded'), 'false');
+    // sair do menu com Tab fecha-o
+    await page.keyboard.press('Enter');
+    for (let i = 0; i < 6; i++) await page.keyboard.press('Tab');
+    assert.strictEqual(await page.getAttribute('#langBtn', 'aria-expanded'), 'false', 'menu ficou aberto depois de sair com Tab');
+  });
+});
+
+test('alt_translated', async () => {
+  await withPage(1280, async (page) => {
+    const seen = new Set();
+    for (const code of ['pt', 'en', 'de', 'es', 'fr']) {
+      await page.click('#langBtn'); await page.click(`#lang button[data-lang="${code}"]`);
+      seen.add(await page.$eval('.hero__photo', i => i.alt));
+    }
+    assert.strictEqual(seen.size, 5);
+  });
+});
+
+test('reduced_motion', async () => {
+  await withPage(1280, async (page) => {
+    assert.strictEqual(await page.evaluate(() => getComputedStyle(document.documentElement).scrollBehavior), 'auto');
+    assert.deepStrictEqual(await page.$$eval('.brand', r => r.map(x => getComputedStyle(x).opacity)), ['1', '1', '1']);
+  }, { reducedMotion: 'reduce' });
+});
+
+test('no_third_party_requests', async () => {
+  const browser = await chromium.launch(); const page = await browser.newPage();
+  const hosts = new Set(); page.on('request', r => hosts.add(new globalThis.URL(r.url()).hostname));
+  await page.goto(URL); await page.waitForTimeout(1200);
+  assert.deepStrictEqual([...hosts], ['127.0.0.1'], 'pedidos a terceiros: ' + [...hosts]);
+  const fonts = await page.evaluate(async () => { await document.fonts.ready; return [...document.fonts].filter(f => f.status === 'loaded').map(f => f.family.replace(/"/g, '')); });
+  assert.ok(fonts.includes('Figtree') && fonts.includes('Newsreader'), 'fontes locais não carregaram: ' + fonts);
+  await browser.close();
+});
+
+// contraste real de texto sobre a foto (píxeis do ecrã, com opacidade)
+async function photoContrast(page, sel, fg, opacity, p) {
+  const box = await page.$eval(sel, e => { const r = e.getBoundingClientRect(); return { x: r.x, y: r.y, width: r.width, height: r.height }; });
+  const h = await page.addStyleTag({ content: '.hero__tag,.hero__tag *,#langBtn,#langBtn *{color:transparent!important;text-shadow:none!important}#langFlag,.hero__logo img{visibility:hidden}' });
+  const buf = await page.screenshot({ clip: { x: Math.max(0, box.x), y: Math.max(0, box.y), width: Math.max(4, box.width), height: Math.max(4, box.height) } });
+  await h.evaluate(e => e.remove());
+  return await page.evaluate(async ({ b64, fg, opacity, p }) => {
+    const img = new Image(); img.src = 'data:image/png;base64,' + b64; await img.decode();
+    const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; const x = c.getContext('2d'); x.drawImage(img, 0, 0);
+    const d = x.getImageData(0, 0, c.width, c.height).data;
+    const lin = v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; };
+    const L = (r, g, b) => .2126 * lin(r) + .7152 * lin(g) + .0722 * lin(b);
+    const rs = [];
+    for (let i = 0; i < d.length; i += 4) {
+      const e = [0, 1, 2].map(k => fg[k] * opacity + d[i + k] * (1 - opacity));
+      const a = L(...e), b = L(d[i], d[i + 1], d[i + 2]);
+      rs.push((Math.max(a, b) + .05) / (Math.min(a, b) + .05));
+    }
+    rs.sort((a, b) => a - b); return rs[Math.floor(rs.length * p)];
+  }, { b64: buf.toString('base64'), fg, opacity, p });
+}
+test('hero_text_contrast', async () => {
+  for (const w of [1440, 1280, 1024, 768, 390]) {
+    await withPage(w, async (page) => {
+      await page.waitForTimeout(600);
+      const op = parseFloat(await page.$eval('#langBtn', e => getComputedStyle(e).opacity));
+      const lang = await photoContrast(page, '#langBtn', [246, 241, 231], op, 0.05);
+      assert.ok(lang >= 4.5, `botão de língua ${lang.toFixed(2)}:1 a ${w}px`);
+      const tag = await photoContrast(page, '.hero__tag', [246, 241, 231], 1, 0.05);
+      assert.ok(tag >= 4.5, `frase do hero ${tag.toFixed(2)}:1 a ${w}px`);
+    });
+  }
+});
+
 module.exports = { withPage, test };
 
 if (require.main === module) {

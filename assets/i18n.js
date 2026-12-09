@@ -3,6 +3,7 @@
 (function(){
   var T={
     en:{
+      hero_alt:"Terraced vineyards above the river Douro",
       shop_name:"Online shop",
       shop_kicker:"Olive oil · Vinho verde",
       shop_p:"Olive oil and vinho verde, with a catalogue and online ordering.",
@@ -18,6 +19,7 @@
       rest_p:"Regional cooking with an accent from afar, Douro wines and a view that needs no introduction."
     },
     de:{
+      hero_alt:"Weinberge in Terrassen über dem Fluss Douro",
       shop_name:"Online-Shop",
       shop_kicker:"Olivenöl · Vinho Verde",
       shop_p:"Olivenöl und Vinho Verde, mit Katalog und Online-Bestellung.",
@@ -33,6 +35,7 @@
       rest_p:"Regionale Küche mit einem Akzent aus der Ferne, Weine vom Douro und eine Aussicht, die keiner Vorstellung bedarf."
     },
     es:{
+      hero_alt:"Viñedos en terrazas sobre el río Duero",
       shop_name:"Tienda online",
       shop_kicker:"Aceite · Vinho verde",
       shop_p:"Aceite de oliva y vinho verde, con catálogo y pedidos online.",
@@ -48,6 +51,7 @@
       rest_p:"Cocina regional con acento de fuera, vinos del Duero y unas vistas que no necesitan presentación."
     },
     fr:{
+      hero_alt:"Vignes en terrasses au-dessus du fleuve Douro",
       shop_name:"Boutique en ligne",
       shop_kicker:"Huile d'olive · Vinho verde",
       shop_p:"Huile d'olive et vinho verde, avec catalogue et commande en ligne.",
@@ -70,6 +74,8 @@
       var k=el.getAttribute('data-i18n');
       if(!(k in originals)) originals[k]=el.innerHTML;
     });
+    originals.__alt={};
+    document.querySelectorAll('[data-i18n-alt]').forEach(function(el){originals.__alt[el.getAttribute('data-i18n-alt')]=el.getAttribute('alt');});
     originals.__ph={};
     document.querySelectorAll('[data-i18n-ph]').forEach(function(el){
       originals.__ph[el.getAttribute('data-i18n-ph')]=el.getAttribute('placeholder');
@@ -87,6 +93,11 @@
       var k=el.getAttribute('data-i18n-ph');
       var txt=code==='pt'?originals.__ph[k]:T[code][k];
       if(txt!==undefined&&txt!==null) el.setAttribute('placeholder',txt);
+    });
+    document.querySelectorAll('[data-i18n-alt]').forEach(function(el){
+      var k=el.getAttribute('data-i18n-alt');
+      var txt=code==='pt'?originals.__alt[k]:T[code][k];
+      if(txt) el.setAttribute('alt',txt);
     });
     document.documentElement.lang=code;
   }

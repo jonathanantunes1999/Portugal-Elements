@@ -14,19 +14,33 @@
     try{localStorage.setItem('lang',code);}catch(e){}
   }
 
+  function setOpen(open){
+    lang.classList.toggle('open',open);
+    btn.setAttribute('aria-expanded',String(open));
+  }
   btn.addEventListener('click',function(e){
     e.stopPropagation();
-    var open=lang.classList.toggle('open');
-    btn.setAttribute('aria-expanded',String(open));
+    setOpen(!lang.classList.contains('open'));
   });
   items.forEach(function(b){
     b.addEventListener('click',function(){
       select(b.dataset.lang);
-      lang.classList.remove('open');
-      btn.setAttribute('aria-expanded','false');
+      setOpen(false);
+      btn.focus();
     });
   });
-  document.addEventListener('click',function(){lang.classList.remove('open');btn.setAttribute('aria-expanded','false');});
+  document.addEventListener('click',function(){setOpen(false);});
+  lang.addEventListener('keydown',function(e){
+    if(e.key==='Escape'&&lang.classList.contains('open')){setOpen(false);btn.focus();}
+  });
+  /* fechar quando o foco sai pelo teclado; com rato (Safari/Firefox não dão foco a botões) deixa o clique chegar */
+  var pointerInside=false;
+  lang.addEventListener('pointerdown',function(){pointerInside=true;});
+  document.addEventListener('pointerup',function(){setTimeout(function(){pointerInside=false;},0);});
+  lang.addEventListener('focusout',function(e){
+    if(pointerInside) return;
+    if(!e.relatedTarget||!lang.contains(e.relatedTarget)) setOpen(false);
+  });
 
   var saved=null;
   try{saved=localStorage.getItem('lang');}catch(e){}
