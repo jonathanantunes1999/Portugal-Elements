@@ -19,7 +19,7 @@ async function withPage(width, fn, opts = {}) {
   const browser = await chromium.launch();
   const { intro, ...ctxOpts } = opts;
   const ctx = await browser.newContext({ viewport: { width, height: 900 }, ...ctxOpts });
-  if (!intro) await ctx.addInitScript(() => { try { sessionStorage.setItem('pe-intro', '1'); } catch (e) {} });
+  if (!intro) await ctx.addInitScript(() => { window.__PE_INTRO_OFF = true; });
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', e => errors.push(String(e)));
@@ -447,26 +447,24 @@ test('intro_first_visit', async () => {
   await page.waitForFunction(() => !document.getElementById('intro'), null, { timeout: 7000 });
   const dur = Date.now() - t0;
   assert.ok(dur >= 1600 && dur <= 4200, `duração da intro ${dur}ms`);
-  const after = await page.evaluate(() => ({ cls: document.documentElement.className, inert: document.querySelector('main').hasAttribute('inert') || document.querySelector('footer').hasAttribute('inert') || document.querySelector('.header').hasAttribute('inert'), ov: getComputedStyle(document.documentElement).overflow, s: sessionStorage.getItem('pe-intro') }));
+  const after = await page.evaluate(() => ({ cls: document.documentElement.className, inert: document.querySelector('main').hasAttribute('inert') || document.querySelector('footer').hasAttribute('inert') || document.querySelector('.header').hasAttribute('inert'), ov: getComputedStyle(document.documentElement).overflow}));
   assert.ok(!/intro/.test(after.cls), 'classes da intro ficaram: ' + after.cls);
-  assert.strictEqual(after.inert, false); assert.notStrictEqual(after.ov, 'hidden'); assert.strictEqual(after.s, '1');
+  assert.strictEqual(after.inert, false); assert.notStrictEqual(after.ov, 'hidden');
   await page.click('#langBtn'); // a página responde
   assert.deepStrictEqual(errors, []);
   await browser.close();
 });
 
-test('intro_once_per_session', async () => {
+test('intro_every_load', async () => {
   const browser = await chromium.launch();
-  const { ctx, page } = await freshPage(browser);
+  const { page } = await freshPage(browser);
   await page.goto(URL); await page.waitForFunction(() => !document.getElementById('intro'), null, { timeout: 7000 });
-  await page.reload();
-  assert.strictEqual(await page.evaluate(() => document.documentElement.classList.contains('intro')), false, 'repetiu na mesma sessão');
-  assert.ok(await page.evaluate(() => { const o = document.getElementById('intro'); return !o || getComputedStyle(o).display === 'none'; }));
-  const p2 = await ctx.newPage(); await p2.goto(URL);   // mesma sessão do browser, outro separador: sessionStorage é por separador
-  await ctx.close();
-  const b = await freshPage(browser); await b.page.goto(URL, { waitUntil: 'commit' });
-  await b.page.waitForSelector('#intro', { state: 'attached' });
-  assert.ok(await b.page.evaluate(() => document.documentElement.classList.contains('intro')), 'nova sessão deve voltar a mostrar');
+  await page.reload({ waitUntil: 'commit' });
+  await page.waitForSelector('#intro', { state: 'attached' });
+  assert.ok(await page.evaluate(() => document.documentElement.classList.contains('intro')), 'não repetiu no refresh');
+  await page.goto(URL + '#top', { waitUntil: 'commit' });
+  await page.waitForSelector('#intro', { state: 'attached' });
+  assert.ok(await page.evaluate(() => document.documentElement.classList.contains('intro')), 'com # também deve correr');
   await browser.close();
 });
 
@@ -475,8 +473,6 @@ test('intro_skipped_cases', async () => {
   let f = await freshPage(browser, { reducedMotion: 'reduce' }); await f.page.goto(URL);
   assert.strictEqual(await f.page.evaluate(() => document.documentElement.classList.contains('intro')), false, 'reduced-motion deve saltar');
   assert.ok(await f.page.$eval('#intro', e => getComputedStyle(e).display === 'none'));
-  f = await freshPage(browser); await f.page.goto(URL + '#contactos');
-  assert.strictEqual(await f.page.evaluate(() => document.documentElement.classList.contains('intro')), false, 'link com âncora deve saltar');
   f = await freshPage(browser, { javaScriptEnabled: false }); await f.page.goto(URL);
   assert.ok(await f.page.$eval('#intro', e => getComputedStyle(e).display === 'none'), 'sem JS não pode haver camada');
   assert.ok(await f.page.locator('h1').isVisible());

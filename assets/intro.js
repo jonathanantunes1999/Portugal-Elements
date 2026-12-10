@@ -1,4 +1,4 @@
-/* Intro: logo grande -> zoom até o escudo ser a janela do site. Só na 1.ª visita da sessão.
+/* Intro: logo grande -> zoom até o escudo ser a janela do site. Corre em todas as cargas da página.
    Ativada pelo script inline do <head> (classe html.intro). Sem JS / reduced-motion / âncora: não corre. */
 (function () {
   var root = document.documentElement;
@@ -21,7 +21,6 @@
     if (box && box.parentNode) box.parentNode.removeChild(box);
     removeEventListener('resize', onResize);
   }
-  function mark() { try { sessionStorage.setItem('pe-intro', '1'); } catch (e) {} }
   function ease(t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
   function clamp(x) { return x < 0 ? 0 : x > 1 ? 1 : x; }
 
@@ -105,7 +104,6 @@
   function run() {
     root.classList.add('intro-run');
     blocks.forEach(function (s) { var e = document.querySelector(s); if (e) e.setAttribute('inert', ''); });
-    mark();
     addEventListener('resize', onResize);
     box.addEventListener('pointerdown', skip);
     addEventListener('keydown', function (ev) { if (ev.key === 'Escape' || ev.key === 'Enter' || ev.key === ' ') skip(); });
