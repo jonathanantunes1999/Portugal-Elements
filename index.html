@@ -39,8 +39,10 @@
 <link rel="icon" href="assets/favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="stylesheet" href="assets/style.css">
+<script>(function(){try{if(matchMedia("(prefers-reduced-motion:reduce)").matches||sessionStorage.getItem("pe-intro")||location.hash)return;document.documentElement.classList.add("intro")}catch(e){}})();</script>
 </head>
 <body>
+<div id="intro" aria-hidden="true"></div>
 <header class="header">
   <div class="lang" id="lang">
     <button class="lang__btn" id="langBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Idioma / Language">
@@ -126,5 +128,6 @@
 <noscript><p class="noscript">Portugal Elements · Tabuaço, Douro, Portugal</p></noscript>
 <script src="assets/i18n.js"></script>
 <script src="assets/app.js"></script>
+<script src="assets/intro.js"></script>
 </body>
 </html>

@@ -17,7 +17,9 @@ function startServer() {
 // Abre a página numa viewport de `width` px e passa (page, consoleErrors) a fn.
 async function withPage(width, fn, opts = {}) {
   const browser = await chromium.launch();
-  const ctx = await browser.newContext({ viewport: { width, height: 900 }, ...opts });
+  const { intro, ...ctxOpts } = opts;
+  const ctx = await browser.newContext({ viewport: { width, height: 900 }, ...ctxOpts });
+  if (!intro) await ctx.addInitScript(() => { try { sessionStorage.setItem('pe-intro', '1'); } catch (e) {} });
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', e => errors.push(String(e)));
@@ -418,6 +420,106 @@ test('hero_text_contrast', async () => {
       assert.ok(tag >= 4.5, `frase do hero ${tag.toFixed(2)}:1 a ${w}px`);
     });
   }
+});
+
+// ---------- intro (logo -> zoom no escudo -> site) ----------
+async function freshPage(browser, opts = {}) {
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, ...opts });
+  const page = await ctx.newPage(); const errors = [];
+  page.on('pageerror', e => errors.push(String(e)));
+  page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
+  return { ctx, page, errors };
+}
+
+test('intro_first_visit', async () => {
+  const browser = await chromium.launch();
+  const { page, errors } = await freshPage(browser);
+  const t0 = Date.now();
+  await page.goto(URL, { waitUntil: 'commit' });
+  await page.waitForSelector('#intro', { state: 'attached' });
+  assert.ok(await page.evaluate(() => document.documentElement.classList.contains('intro')), 'html.intro em falta');
+  assert.strictEqual(await page.$eval('#intro', e => getComputedStyle(e).display), 'block');
+  assert.strictEqual(await page.getAttribute('#intro', 'aria-hidden'), 'true');
+  await page.waitForSelector('#intro svg path', { timeout: 3000 });
+  assert.ok(await page.$$eval('#intro svg .intro-logo path', p => p.length) >= 20, 'logo não foi desenhado');
+  assert.strictEqual(await page.$eval('#intro svg .intro-veil', e => e.getAttribute('fill-rule')), 'evenodd');
+  assert.ok(await page.$eval('main', e => e.hasAttribute('inert')), 'conteúdo deve ficar inerte durante a intro');
+  await page.waitForFunction(() => !document.getElementById('intro'), null, { timeout: 7000 });
+  const dur = Date.now() - t0;
+  assert.ok(dur >= 1600 && dur <= 4200, `duração da intro ${dur}ms`);
+  const after = await page.evaluate(() => ({ cls: document.documentElement.className, inert: document.querySelector('main').hasAttribute('inert') || document.querySelector('footer').hasAttribute('inert') || document.querySelector('.header').hasAttribute('inert'), ov: getComputedStyle(document.documentElement).overflow, s: sessionStorage.getItem('pe-intro') }));
+  assert.ok(!/intro/.test(after.cls), 'classes da intro ficaram: ' + after.cls);
+  assert.strictEqual(after.inert, false); assert.notStrictEqual(after.ov, 'hidden'); assert.strictEqual(after.s, '1');
+  await page.click('#langBtn'); // a página responde
+  assert.deepStrictEqual(errors, []);
+  await browser.close();
+});
+
+test('intro_once_per_session', async () => {
+  const browser = await chromium.launch();
+  const { ctx, page } = await freshPage(browser);
+  await page.goto(URL); await page.waitForFunction(() => !document.getElementById('intro'), null, { timeout: 7000 });
+  await page.reload();
+  assert.strictEqual(await page.evaluate(() => document.documentElement.classList.contains('intro')), false, 'repetiu na mesma sessão');
+  assert.ok(await page.evaluate(() => { const o = document.getElementById('intro'); return !o || getComputedStyle(o).display === 'none'; }));
+  const p2 = await ctx.newPage(); await p2.goto(URL);   // mesma sessão do browser, outro separador: sessionStorage é por separador
+  await ctx.close();
+  const b = await freshPage(browser); await b.page.goto(URL, { waitUntil: 'commit' });
+  await b.page.waitForSelector('#intro', { state: 'attached' });
+  assert.ok(await b.page.evaluate(() => document.documentElement.classList.contains('intro')), 'nova sessão deve voltar a mostrar');
+  await browser.close();
+});
+
+test('intro_skipped_cases', async () => {
+  const browser = await chromium.launch();
+  let f = await freshPage(browser, { reducedMotion: 'reduce' }); await f.page.goto(URL);
+  assert.strictEqual(await f.page.evaluate(() => document.documentElement.classList.contains('intro')), false, 'reduced-motion deve saltar');
+  assert.ok(await f.page.$eval('#intro', e => getComputedStyle(e).display === 'none'));
+  f = await freshPage(browser); await f.page.goto(URL + '#contactos');
+  assert.strictEqual(await f.page.evaluate(() => document.documentElement.classList.contains('intro')), false, 'link com âncora deve saltar');
+  f = await freshPage(browser, { javaScriptEnabled: false }); await f.page.goto(URL);
+  assert.ok(await f.page.$eval('#intro', e => getComputedStyle(e).display === 'none'), 'sem JS não pode haver camada');
+  assert.ok(await f.page.locator('h1').isVisible());
+  await browser.close();
+});
+
+test('intro_click_skips', async () => {
+  const browser = await chromium.launch();
+  const { page } = await freshPage(browser);
+  await page.goto(URL); await page.waitForSelector('#intro svg path', { timeout: 3000 });
+  const t0 = Date.now(); await page.mouse.click(200, 200);
+  await page.waitForFunction(() => !document.getElementById('intro'), null, { timeout: 3000 });
+  assert.ok(Date.now() - t0 < 900, 'saltar demorou ' + (Date.now() - t0));
+  await browser.close();
+});
+
+test('intro_covers_viewport', async () => {
+  const browser = await chromium.launch();
+  for (const [w, h] of [[1440, 900], [1920, 1080], [1024, 768], [768, 1024], [390, 844], [320, 568], [844, 390]]) {
+    const ctx = await browser.newContext({ viewport: { width: w, height: h } });
+    await ctx.addInitScript(() => { window.__PE_INTRO_PAUSE = true; });
+    const page = await ctx.newPage(); await page.goto(URL);
+    await page.waitForFunction(() => window.PEIntro && window.PEIntro.ready, null, { timeout: 4000 });
+    await page.evaluate(() => document.querySelector('#intro .intro-veil').style.setProperty('fill', '#ff00ff'));
+    const count = async () => {
+      const buf = await page.screenshot();
+      return await page.evaluate(async (b64) => {
+        const img = new Image(); img.src = 'data:image/png;base64,' + b64; await img.decode();
+        const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; const x = c.getContext('2d'); x.drawImage(img, 0, 0);
+        const d = x.getImageData(0, 0, c.width, c.height).data; let m = 0, n = 0;
+        for (let i = 0; i < d.length; i += 4 * 3) { n++; if (d[i] > 200 && d[i + 1] < 70 && d[i + 2] > 200) m++; }
+        return m / n;
+      }, buf.toString('base64'));
+    };
+    await page.evaluate(() => window.PEIntro.render(0));
+    const start = await count();
+    assert.ok(start > 0.3 && start < 0.999, `${w}x${h}: no início a camada deve ter janela (${start.toFixed(3)})`);
+    await page.evaluate(() => window.PEIntro.render(1));
+    const end = await count();
+    assert.strictEqual(end, 0, `${w}x${h}: no fim ainda há camada a tapar o ecrã (${(end * 100).toFixed(2)}%)`);
+    await ctx.close();
+  }
+  await browser.close();
 });
 
 module.exports = { withPage, test };

@@ -124,3 +124,11 @@ a{color:inherit;text-decoration:none}
 .lost h1{font:300 clamp(2rem,6vw,3.4rem)/1.1 var(--serif);margin-top:24px}
 .lost p{color:rgba(246,241,231,.7)}
 .lost__back{font:500 1rem var(--sans);border-bottom:1px solid var(--gold);padding-bottom:2px;margin-top:8px}
+
+/* intro (logo -> zoom no escudo). Só existe com html.intro, posta pelo script do <head>. */
+#intro{display:none}
+html.intro #intro{display:block;position:fixed;inset:0;z-index:1000;background:#211C17;animation:pe-intro-failsafe .3s linear 7s forwards}
+html.intro #intro.ready{background:transparent}
+html.intro-run{overflow:hidden}
+#intro svg{display:block;width:100%;height:100%}
+@keyframes pe-intro-failsafe{to{opacity:0;visibility:hidden}}
