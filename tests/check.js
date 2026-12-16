@@ -7,7 +7,7 @@ const path = require('path');
 const ROOT = path.join(__dirname, '..');
 const PORT = 8731;
 const URL = `http://127.0.0.1:${PORT}/`;
-const TABUA_URL = 'https://jonathanantunes1999.github.io/Tabua-d-aco-antigo/index.html';
+const TABUA_URL = 'https://jonathanantunes1999.github.io/Tabua-d-aco/';
 
 function startServer() {
   const srv = spawn('python3', ['-m', 'http.server', String(PORT), '--bind', '127.0.0.1'], { cwd: ROOT, stdio: 'ignore' });
